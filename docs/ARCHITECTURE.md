@@ -20,7 +20,7 @@ CaseFoundry is a portfolio-scale offline tool. The CLI parses one PRD, creates v
 | Signed-content manifest | Every candidate is bound to its clause fingerprint and suite digest | A digest is tamper evidence, not an identity signature |
 | Data-only incident mutation | Replay production-shaped defects without executing imported code | Structured triggers model only narrow signatures |
 | Privacy declaration before import | Prevent raw incident payloads from silently entering artifacts | Self-attestation is not automated DLP |
-| Equal-budget grid/random comparison | Separate case-selection value from suite-size advantage | One random seed is a noisy baseline |
+| Repeated equal-budget randomization | Separate case-selection value from suite-size advantage and expose seed sensitivity | Reuses one frozen suite and incident set; empirical interval is not population inference |
 
 ## Artifact contracts
 
@@ -47,14 +47,17 @@ below the predeclared `0.75` routing threshold are uncertain.
 explicit privacy review, no real-user-data declaration, timezone-stamped review, known PRD
 requirement IDs, and trigger keys limited to the toy adapter's structured policy fields.
 The audit binds bundle and suite digests, selects hostile cases round-robin by requirement,
-and compares them with a seeded random set at the same predeclared budget. A case kills an
-incident signature only when its baseline expectation is correct and its input matches the
-trigger. Imported text is never executed.
+and compares them with many seeded random sets at the same predeclared budget. Trial count,
+base seed, minimum median gain, and minimum superiority rate are validated before scoring.
+The artifact includes the kill histogram, median and mean kills, empirical 90% gain interval,
+and superiority, tie, and underperformance rates. A case kills an incident signature only
+when its baseline expectation is correct and its input matches the trigger. Imported text
+is never executed.
 
 ## Production hardening
 
-Add reviewed cross-clause dependency expansion, automated incident DLP, repeated random
-allocations, semantic contradiction detection,
+Add reviewed cross-clause dependency expansion, automated incident DLP, diversity-budget
+optimization, semantic contradiction detection,
 domain-specific oracle adapters, calibrated semantic deduplication,
 authenticated reviewer assignment, immutable audit events, and incremental
 release signatures. Run generated code only inside a resource-limited

@@ -11,7 +11,9 @@
   "experiment": {
     "budget": 4,
     "random_seed": 17,
-    "minimum_kill_gain": 1
+    "random_trials": 200,
+    "minimum_kill_gain": 1,
+    "minimum_superiority_rate": 0.8
   },
   "incidents": [
     {

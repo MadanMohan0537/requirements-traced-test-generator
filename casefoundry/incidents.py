@@ -7,6 +7,7 @@ from datetime import datetime
 import hashlib
 import json
 import random
+from statistics import mean, median
 
 from .models import TestCase
 from .mutations import toy_app
@@ -52,14 +53,21 @@ def validate_incident_bundle(bundle: dict, cases: list[TestCase]) -> dict:
     except ValueError as exc:
         raise ValueError("reviewed_at must be ISO-8601") from exc
     experiment = bundle["experiment"]
-    if not isinstance(experiment, dict) or set(experiment) != {"budget", "random_seed", "minimum_kill_gain"}:
-        raise ValueError("experiment requires budget, random_seed and minimum_kill_gain")
-    for key in ("budget", "random_seed", "minimum_kill_gain"):
+    experiment_keys = {"budget", "random_seed", "random_trials", "minimum_kill_gain",
+                       "minimum_superiority_rate"}
+    if not isinstance(experiment, dict) or set(experiment) != experiment_keys:
+        raise ValueError("experiment has unsupported or missing repeated-randomization fields")
+    for key in ("budget", "random_seed", "random_trials", "minimum_kill_gain"):
         value = experiment[key]
         if isinstance(value, bool) or not isinstance(value, int):
             raise ValueError(f"{key} must be an integer")
-    if experiment["budget"] < 1 or experiment["minimum_kill_gain"] < 0:
-        raise ValueError("budget must be positive and minimum_kill_gain nonnegative")
+    superiority = experiment["minimum_superiority_rate"]
+    if isinstance(superiority, bool) or not isinstance(superiority, (int, float)):
+        raise ValueError("minimum_superiority_rate must be numeric")
+    if (experiment["budget"] < 1 or experiment["minimum_kill_gain"] < 0
+            or not 20 <= experiment["random_trials"] <= 10_000
+            or not 0 <= superiority <= 1):
+        raise ValueError("experiment thresholds are outside supported bounds")
     if experiment["budget"] > len(cases):
         raise ValueError("experiment budget exceeds available cases")
 
@@ -144,15 +152,30 @@ def _diverse_grid(cases: list[TestCase], budget: int) -> list[TestCase]:
 
 
 def incident_adequacy(cases: list[TestCase], bundle: dict) -> dict:
-    """Compare a requirement-balanced grid with seeded random cases at equal budget."""
+    """Compare a balanced grid with many seeded random suites at equal budget."""
     validate_incident_bundle(bundle, cases)
     config = bundle["experiment"]
     budget = config["budget"]
     grid_cases = _diverse_grid(cases, budget)
-    random_cases = random.Random(config["random_seed"]).sample(cases, budget)
-    grid, random_result = (_score(grid_cases, bundle["incidents"]),
-                           _score(random_cases, bundle["incidents"]))
-    gain = grid["killed"] - random_result["killed"]
+    grid = _score(grid_cases, bundle["incidents"])
+    random_results = [
+        _score(random.Random(config["random_seed"] + trial).sample(cases, budget),
+               bundle["incidents"])
+        for trial in range(config["random_trials"])
+    ]
+    random_kills = [item["killed"] for item in random_results]
+    gains = [grid["killed"] - killed for killed in random_kills]
+    ordered_gains = sorted(gains)
+
+    def percentile(values: list[int], fraction: float) -> int:
+        return values[round((len(values) - 1) * fraction)]
+
+    superiority_rate = sum(gain > 0 for gain in gains) / len(gains)
+    tie_rate = sum(gain == 0 for gain in gains) / len(gains)
+    underperformance_rate = sum(gain < 0 for gain in gains) / len(gains)
+    median_gain = median(gains)
+    accepted = (median_gain >= config["minimum_kill_gain"]
+                and superiority_rate >= config["minimum_superiority_rate"])
     source_counts = dict(sorted(Counter(item["source_type"] for item in bundle["incidents"]).items()))
     result = {
         "schema_version": 1,
@@ -162,15 +185,29 @@ def incident_adequacy(cases: list[TestCase], bundle: dict) -> dict:
         "source_counts": source_counts,
         "budget": budget,
         "random_seed": config["random_seed"],
+        "random_trials": config["random_trials"],
         "minimum_kill_gain": config["minimum_kill_gain"],
+        "minimum_superiority_rate": config["minimum_superiority_rate"],
         "grid": grid,
-        "random": random_result,
-        "kill_gain": gain,
-        "accepted": gain >= config["minimum_kill_gain"],
+        "random": random_results[0],
+        "randomization": {
+            "kill_histogram": {str(value): random_kills.count(value)
+                               for value in sorted(set(random_kills))},
+            "mean_killed": mean(random_kills),
+            "median_killed": median(random_kills),
+            "median_gain": median_gain,
+            "gain_interval_90": [percentile(ordered_gains, 0.05),
+                                 percentile(ordered_gains, 0.95)],
+            "superiority_rate": superiority_rate,
+            "tie_rate": tie_rate,
+            "underperformance_rate": underperformance_rate,
+        },
+        "accepted": accepted,
         "limitations": [
             "Privacy review is a documented assertion, not automated sensitive-data detection.",
             "Structured trigger matching replays a defect signature; it does not model arbitrary code faults.",
-            "One seeded random allocation is descriptive and historical incidents are selective evidence.",
+            "Repeated random allocations quantify fixture uncertainty but reuse the same selective incidents.",
+            "The empirical interval is descriptive, not a population confidence interval.",
         ],
     }
     result["audit_sha256"] = _digest(result)

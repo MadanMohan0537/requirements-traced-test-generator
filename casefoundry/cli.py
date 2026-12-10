@@ -82,7 +82,9 @@ def main(argv=None) -> int:
         cases = generate_suite(requirements)
         bundle = json.loads(Path(args.incidents).read_text(encoding="utf-8"))
         report = incident_adequacy(cases, bundle)
-        Path(args.output).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2))
     return 0
 

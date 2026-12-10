@@ -21,7 +21,8 @@ Handwritten golden sets skew toward happy paths and become stale as requirements
 - **P1 mutation adequacy:** run the suite against four deterministic faults, produce a case-to-mutation kill matrix, and compare the full grid with happy paths alone.
 - **P2 oracle uncertainty queue:** keep evidence, expected behavior, oracle basis, and routing confidence separate; hold weak, manual, or contradictory oracles for explicit adjudication.
 - **PRD-diff regeneration:** fingerprint clauses, retain unchanged descendants byte-for-byte, regenerate only changed or added clauses, retire removed descendants, and emit a tamper-evident impact audit.
-- **Incident-derived mutation audit:** import privacy-reviewed structured defect signatures and compare a requirement-balanced grid with seeded-random cases at equal budget.
+- **Incident-derived mutation audit:** import privacy-reviewed structured defect signatures and compare a requirement-balanced grid with repeated seeded-random suites at equal budget.
+- **Repeated-randomization uncertainty:** predeclare trial count, gain, and superiority thresholds; publish the random kill histogram, empirical gain interval, tie rate, and deterministic acceptance decision.
 - Export portable JSON artifacts with no service credentials or paid dependencies.
 
 Semantic PRD parsing, embedding deduplication, model-based generation, a browser review screen, and Launch Gate integration are planned—not shipped.
@@ -116,10 +117,11 @@ unmodeled cross-clause dependency should also be regenerated.
 The incident audit fixture contains three authored synthetic analogues—unsafe upload,
 role-check bypass, and unsupported answering—and explicitly declares that it contains no
 real user data. At an equal four-case budget, the requirement-balanced hostile grid kills
-3/3 signatures while the seeded-random control kills 2/3. The bundle freezes the random
-seed and a minimum gain of one before scoring. This validates import, matching, accounting,
-and rejection behavior; one authored allocation does not establish better production
-defect detection.
+3/3 signatures. Across 200 predeclared seeded-random allocations, the median control kills
+2/3: the grid has a median gain of one, a 90% empirical gain interval of 0–2, and beats the
+random suite in 90.5% of trials. Acceptance requires a median gain of at least one and an
+80% superiority rate. This validates the experiment mechanics on one frozen fixture; it is
+not a population confidence interval or evidence of production defect-detection lift.
 
 ## Input contract
 
@@ -141,7 +143,7 @@ The initial executable templates recognize `R1`–`R5` from the bundled sample. 
 | Review readiness | All generated cases enter pending review |
 | Oracle integrity | Conflicts and unsupported expectations are held for adjudication |
 | Incremental regeneration | Exact retained, added, and retired descendants per clause fingerprint |
-| Incident adequacy | Equal-budget kills, survivors, exact case matrix, source types and privacy-review declaration |
+| Incident adequacy | Equal-budget kills, 200-trial random histogram, empirical gain interval, superiority/tie rates, exact matrix, source types and privacy declaration |
 
 Reviewer acceptance rate and defects found per 100 cases require real reviewers and incident-derived defects; the MVP does not invent those results.
 
@@ -160,7 +162,7 @@ Reviewer acceptance rate and defects found per 100 cases require real reviewers 
 - Clause fingerprints detect direct text edits, additions, and removals only. They do not infer semantic dependencies between clauses, so an unchanged but dependent clause may need manual regeneration.
 - Manifest digests detect accidental or untrusted artifact modification but are not signatures and do not establish author identity.
 - Incident privacy review is a documented assertion, not DLP. The schema deliberately excludes prompts and free-form reproductions, but summaries and notes still require human review.
-- Structured triggers replay narrow defect signatures rather than arbitrary implementation faults. Historical incidents are selective, and one seeded random comparison has high variance.
+- Structured triggers replay narrow defect signatures rather than arbitrary implementation faults. Historical incidents are selective; repeated allocations quantify selection variance only within the same frozen suite and incidents.
 
 ## Safety and review
 
