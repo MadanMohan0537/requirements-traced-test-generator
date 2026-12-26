@@ -8,7 +8,7 @@ P1 mutation adequacy, P2 oracle uncertainty routing, clause-scoped PRD-diff rege
 | P2 shipped | Oracle uncertainty queue | Generated expected answers can be confidently wrong | Separate requirement evidence, expected behavior, oracle basis, and confidence; hold weak and contradictory oracles for adjudication | Evidence-bearing case model, SQLite queue | Frozen opposing 0.95-confidence oracles are both held; known-domain control oracles are ready | Exact-input matching misses semantic conflicts; confidence is not calibration |
 | P2 shipped | PRD-diff impact regeneration | A small requirement edit forces noisy full regeneration | Fingerprint clauses; retain unchanged cases; regenerate and retire only impacted descendants; queue only additions | Versioned manifest, stable lineage, deterministic generator | Editing R3 changes only R3-linked cases; reorder changes none; audit explains every exact ID and rejects a modified manifest digest | Direct fingerprints miss cross-clause dependencies; digest is not an author signature; v1 IDs migrate once to v2 |
 | P2 shipped | Incident-derived mutation importer | Toy faults overstate real-world adequacy | Import privacy-reviewed, data-only defect signatures; compare a requirement-balanced grid with repeated seeded-random cases at equal budget | Incident taxonomy, privacy declaration, deterministic domain adapter | Frozen grid kills 3/3; across 200 draws median gain is 1 and superiority is 90.5%; unsafe schemas and invalid study thresholds fail closed | Historical incidents are selective; privacy is self-attested; repeated reuse can overfit one fixture |
-| P3 | Diversity budget optimizer | Case count grows faster than review capacity | Select a budgeted set maximizing clause, persona, difficulty, and lexical diversity | Similarity model, review budget | Same mutation score with at least 30% fewer reviewed cases | Optimization may remove rare but valuable cases |
+| P3 shipped | Diversity budget shortlist | Case count grows faster than review capacity | Greedy ranking by clause coverage, grid novelty and lexical distance | Generated cases and fixed review budget | 10/16 cases preserve all four toy kills (37.5% reduction) | Rare valuable cases can be omitted; no optimality claim |
 | P3 | Cross-clause contradiction witness | Individual clauses look covered although their expectations conflict | Produce one concrete input where two clauses demand incompatible outcomes | Clause relation graph, reviewed oracle | Every seeded contradiction yields a reviewer-confirmed witness | Semantic conflicts can be approximate |
 | P3 | Reviewer-disagreement audit | One reviewer can silently define the golden set | Blind duplicate a sample; report agreement by clause and difficulty | Reviewer identity, assignment | Seeded ambiguous cases show lower agreement and reach adjudication | Duplicate review increases cost |
 | P3 | Generator blind-spot split | Generator and app may share model-family blind spots | Compare deterministic, alternate-model, and hand-written hostile sources separately | Optional local models, source labels | Each source is scored on frozen mutations and held-out incidents | More generators add noise, compute, and licensing concerns |
@@ -16,8 +16,14 @@ P1 mutation adequacy, P2 oracle uncertainty routing, clause-scoped PRD-diff rege
 
 ## Next slice
 
-Build a diversity budget optimizer next, trying to preserve defect kills with fewer cases
-sent to review. Then add a cross-clause contradiction witness.
+Build a cross-clause contradiction witness next. The shortlist covers clauses
+individually but cannot determine if they disagree on shared inputs.
+
+Also planned: a held-out budget audit. Toy mutations may reward shortlists that
+miss real faults. Use an independently reviewed frozen incident split to report
+full versus reduced per-signature kills, without tuning on holdout results.
+Success means detecting a deliberately omitted incident trigger; a small incident
+pool will still limit generalization.
 
 ## Further rigorous additions — planned
 

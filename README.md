@@ -29,6 +29,13 @@ Semantic PRD parsing, embedding deduplication, model-based generation, a browser
 
 ## Quick start
 
+After installing below, run
+`casefoundry review-budget data/sample-prd.md --budget 10 --output review-budget.json`
+for a dry-run shortlist. Selection prioritizes uncovered clauses, novel grid
+labels and lexical distance. It neither uses mutation outcomes for selection nor
+changes the review database. On the fixture, 10 of 16 cases preserve all four
+seeded kills; six retain only two. This does not prove optimality or real-world adequacy.
+
 ```bash
 python -m venv .venv
 source .venv/bin/activate

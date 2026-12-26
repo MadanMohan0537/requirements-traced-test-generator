@@ -16,6 +16,9 @@ jobs:
       - run: python -m pip install -e .
       - run: python -m unittest discover -s tests -v
       - run: |
+          casefoundry review-budget data/sample-prd.md --budget 10 --output review-budget.json
+          python -c "import json; r=json.load(open('review-budget.json')); assert len(r['selected_ids']) == 10 and r['full_count'] == 16 and r['preserves_fixture_kills'] and not r['uncovered_requirements']"
+      - run: |
           casefoundry generate data/sample-prd.md --output cases.json --report coverage.json --review-db reviews.db --manifest cases.manifest.json
           python -c "import json; r=json.load(open('coverage.json')); assert r['oracles']['held_for_adjudication'] == 0"
           casefoundry regenerate data/sample-prd-v2.md --previous-manifest cases.manifest.json --output cases-v2.json --manifest cases-v2.manifest.json --audit impact-audit.json --review-db reviews-v2.db

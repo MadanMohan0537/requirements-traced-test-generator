@@ -9,6 +9,7 @@ from .review import ReviewQueue
 from .oracles import assess_oracles
 from .lineage import build_manifest, regenerate_impacted
 from .incidents import incident_adequacy
+from .budget import recommend
 
 
 def generate(prd_path: str, output: str, report_path: str, review_db: str,
@@ -70,6 +71,10 @@ def main(argv=None) -> int:
     incidents.add_argument("prd")
     incidents.add_argument("--incidents", required=True)
     incidents.add_argument("--output", default="incident-audit.json")
+    budget = sub.add_parser("review-budget")
+    budget.add_argument("prd")
+    budget.add_argument("--budget", type=int, required=True)
+    budget.add_argument("--output", default="review-budget.json")
     args = parser.parse_args(argv)
     if args.command == "generate":
         print(json.dumps(generate(args.prd, args.output, args.report, args.review_db,
@@ -80,8 +85,14 @@ def main(argv=None) -> int:
     else:
         requirements = parse_requirements(Path(args.prd).read_text(encoding="utf-8"))
         cases = generate_suite(requirements)
-        bundle = json.loads(Path(args.incidents).read_text(encoding="utf-8"))
-        report = incident_adequacy(cases, bundle)
+        if args.command == "review-budget":
+            try:
+                report = recommend(cases, args.budget)
+            except ValueError as exc:
+                parser.error(str(exc))
+        else:
+            bundle = json.loads(Path(args.incidents).read_text(encoding="utf-8"))
+            report = incident_adequacy(cases, bundle)
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
